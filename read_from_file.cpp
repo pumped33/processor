@@ -5,10 +5,15 @@ struct file_info_t {
     FILE* ptr_file_in        = NULL;
 };
 
-void open_file(file_info_t* file_info, const char* filename) {
+int open_file(file_info_t* file_info, const char* filename) {
     
     file_info -> name_file_in = filename;
-    file_info -> ptr_file_in  = fopen(filename, "r");
+    file_info -> ptr_file_in  = fopen(filename, "rb");
+    if (!file_info -> ptr_file_in) {
+        printf("File is not found: filename: <<%s>>\n", filename);
+        return 0;
+    }
+    return 1;
 }
 
 int size_of_file(file_info_t* file_info) {

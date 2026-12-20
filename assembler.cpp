@@ -3,13 +3,12 @@
 #include <string.h>
 #include <math.h>
 #include <sys/stat.h>
-//GetTickCount - windows.h or txlib.h
 #include "enum_commands.h"
 #include "read_from_file.cpp"
 #include "comporator_qsort_hash_up.cpp"
 #include "assembler.h"
 
-#define DEBUG_ASSEMBLER_MODE
+// #define DEBUG_ASSEMBLER_MODE
 
 #ifdef DEBUG_ASSEMBLER_MODE
     #define ON_DBG_ASS(...) __VA_ARGS__
@@ -19,10 +18,19 @@
 
 char* read_from_file(file_info_t* file_info, const char* filename) {
 
-    open_file(file_info, filename);
-    size_of_file(file_info);
+    if(!open_file(file_info, filename)) return NULL;
+
+    if (size_of_file(file_info) == -1) {
+        printf("Ошибка вычисления размера файла\n");
+        return NULL;
+    }
 
     char* buffer = (char*)calloc((size_t)file_info -> size_of_file_in + 1, sizeof(char)); //+1 to add /0 in the end
+
+    if (!buffer) {
+        printf("Ошибка выделения памяти при создании буфера открывшегося файла\n");
+        return NULL;
+    }
 
     int real_size_file_in = fread(buffer, sizeof(char), file_info -> size_of_file_in, file_info -> ptr_file_in );
     buffer[file_info -> size_of_file_in] = '\0';
@@ -36,6 +44,7 @@ int assembling(file_info_t* file_info, const char* filename) {
     char* code = read_from_file(file_info, filename);
     command_processing_t command_info = {};
     command_info.code_arr = (int*)calloc(file_info -> size_of_file_in , sizeof(int));
+    command_info.label = (int*)calloc(MINNUM_LABEL, sizeof(int));
 
     qsort(COMMAND_ARRAY, AMOUNT_COMMAND, sizeof(command_info_t), comporator_quick_sort_hash_up);
     if (command_processing(&command_info, code)) return 1; //return signal if one compile
@@ -130,7 +139,7 @@ ON_DBG_ASS (
 
 FILE* write_bin_commands_in_file(command_processing_t* command_info) {
     
-    FILE* file_out = fopen("assembler.bin", "w");
+    FILE* file_out = fopen("assembler.bin", "wb");
     fwrite(command_info -> code_arr, sizeof(int), command_info -> IP, file_out); 
     fclose(file_out);
     return file_out;
@@ -256,6 +265,10 @@ int set_mark_to_label_arr(command_processing_t* command_info) {
 
     if (sscanf(command_info -> current_command, "%c%d",  &command_info -> colon, &command_info -> set_mark) != 2) {
         return 1;
+    }
+    while (command_info -> set_mark >= command_info->label_capacity) {
+        command_info -> label_capacity *= 2;
+        command_info -> label = (int*)realloc(command_info -> label, command_info -> label_capacity * sizeof(int));
     }
     command_info -> label[command_info -> set_mark] = command_info -> IP;
     return 0;

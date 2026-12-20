@@ -1,6 +1,6 @@
 const int MAXLEN_REGISTER = 3;
 const int MAXLEN_COMMAND  = 12;
-const int MAXNUM_LABEL    = 9;
+const int MINNUM_LABEL    = 9;
 const int MAXLEN_COMMENT  = 20;
 
 struct OP_CODE
@@ -21,7 +21,8 @@ struct command_processing_t {
     char        current_comment[MAXLEN_COMMENT]        = {};
     char        current_command[MAXLEN_COMMAND]        = {};
     int         current_label_to_jump                  = 0; 
-    int         label[MAXNUM_LABEL]                    = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    int*        label                                  = NULL;
+    size_t      label_capacity                         = MINNUM_LABEL;
     char        colon                                  = '0'; //двоеточие 
     OP_CODE     op_code                                = {};
     char*       current_ptr_code                       = NULL;

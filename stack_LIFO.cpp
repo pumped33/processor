@@ -12,9 +12,11 @@
 
 
 
-#define DEBUG_MODE
-#define CANARY_MODE
-#define HASH_MODE
+// #define DEBUG_MODE
+// #define CANARY_MODE
+// #define HASH_MODE
+
+#undef DEBUG_MODE
 
 #define STACK_VERIFY(stack_info)                                   \
 do {                                                                \
@@ -97,7 +99,7 @@ enum struct_error_t {
 struct stack_info_t {
      
     ON_HASH (
-        long long hash_struct;\
+        long long hash_struct;
         long long hash_data;
     )
 
@@ -106,15 +108,15 @@ struct stack_info_t {
     ssize_t size;
 
     ON_CANARY (
-        TYPE_DATA_ELEMENTS* data_with_canaries;\
-        long long left_canary;\
-        long long right_canary;\
+        TYPE_DATA_ELEMENTS* data_with_canaries;
+        long long left_canary;
+        long long right_canary;
         )
     
     ON_DBG (
-        TYPE_DATA_ELEMENTS last_popped_element;\
-        TYPE_DATA_ELEMENTS last_pushed_element;\
-        int str_code_failure;\
+        TYPE_DATA_ELEMENTS last_popped_element;
+        TYPE_DATA_ELEMENTS last_pushed_element;
+        int str_code_failure;
         const char* func_failure;
         )
 
@@ -180,8 +182,8 @@ struct_error_t stack_push(stack_info_t* stack_info, TYPE_DATA_ELEMENTS push_elem
     ON_DBG(STACK_VERIFY(stack_info))
 
     if ((stack_info -> size) == (stack_info -> capacity)) {
-        ON_DBG(printf("The size of stack is not enough. Current capacity = %zu," \
-               " increase to capacity = %zu\n", \
+        ON_DBG(printf("The size of stack is not enough. Current capacity = %zu," 
+               " increase to capacity = %zu\n", 
                stack_info -> capacity, (stack_info -> capacity) * COEF_REALLOC_INCREASE);)
         
         (stack_info -> capacity) *= COEF_REALLOC_INCREASE;
@@ -235,8 +237,8 @@ struct_error_t stack_pop(stack_info_t* stack_info, TYPE_DATA_ELEMENTS* pop_eleme
   
     if ((stack_info -> capacity) / COEF_REALLOC_REDUCE == (stack_info -> size) && (stack_info -> capacity) > 4) { 
         stack_info -> capacity /=  COEF_REALLOC_REDUCE;
-        ON_DBG(printf("New capacity of data_with_canaries = %zu, size = %zu\n", \
-                      stack_info -> capacity, stack_info -> size);)
+        // ON_DBG(printf("New capacity of data_with_canaries = %zu, size = %zu\n",
+        //               stack_info -> capacity, stack_info -> size);)
 
         void* temp = realloc(PTR_REALLOC, sizeof(TYPE_DATA_ELEMENTS) * (stack_info -> capacity) ON_CANARY(+ 2 * sizeof(long long)));
 
@@ -393,8 +395,8 @@ struct_error_t check_empty_stack_for_pop(stack_info_t* stack_info) {
 long long hash_function_for_struct(stack_info_t* stack_info) {
 
     long long hash_struct = 0;
-    for(size_t i = 0; i < sizeof(stack_info_t) - sizeof(stack_info -> hash_struct) - sizeof(stack_info -> hash_data) - sizeof(stack_info -> struct_error) - 
-                      sizeof(stack_info -> str_code_failure) - sizeof(stack_info -> func_failure); i++) {
+    for(size_t i = 0; i < sizeof(stack_info_t) - sizeof(stack_info -> hash_struct) - sizeof(stack_info -> hash_data) - sizeof(stack_info -> struct_error) ON_DBG( - 
+                          sizeof(stack_info -> str_code_failure) - sizeof(stack_info -> func_failure)); i++) {
         hash_struct += ((char*)((char*)stack_info + sizeof(stack_info -> hash_struct) + sizeof(stack_info -> hash_data)))[i];
     }
 

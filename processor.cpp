@@ -3,13 +3,12 @@
 #include <sys/stat.h>
 #include <unistd.h>  
 #include "stack_LIFO.cpp"
-#include "raylib.h" 
+
 
 #include "enum_commands.h"
 #include "read_from_file.cpp"
 #include "processor.h"
 
-#undef DEBUG_MODE
 
 #define TERM_GREEN  "\033[32m"
 #define TERM_BLUE   "\033[34m"
@@ -22,18 +21,15 @@
     #define ON_DBG_PROC(...) __VA_ARGS__
 #else
     #define ON_DBG_PROC(...) 
-#endif      
+#endif  
 
-int main(int argc, const char* argv[]) {
+// #define RAYLIB_MODE
 
-    if (argc == 2) {
-        processor_stack_t processor_stack = {};
-        execute_commands(&processor_stack, argv[1]);
-        
-        return 0;
-    }
-    return 1;
-}
+#ifdef DEBUG_PROCESSOR_MODE
+    #define ON_RLB(...) __VA_ARGS__
+#else
+    #define ON_RLB(...) 
+#endif 
 
 int* read_from_file(file_info_t* file_info, const char* filename) {
 
@@ -127,8 +123,9 @@ int execute_commands(processor_stack_t* processor_stack, const char* filename) {
             case DRAWC_COMMAND: drawc(processor_stack);
                                 break;
 
+            ON_RLB(
             case DRAWW_COMMAND: draww(processor_stack);
-                                break;
+                                break;)
             
             default:            return 1;
         }
@@ -209,6 +206,7 @@ int div(stack_info_t* stack_info) {
     }
 
     stack_push(stack_info, x2 / x1);
+    return 0;
 }
 
 void out(stack_info_t* stack_info) {
@@ -376,7 +374,7 @@ void drawc(processor_stack_t* processor_stack) {
         printf("\n");
     }
 }
-
+ON_RLB(
 void draww(processor_stack_t* processor_stack) {
     
     const int block_of_pixels = 10; 
@@ -400,6 +398,7 @@ void draww(processor_stack_t* processor_stack) {
     }
     CloseWindow();
 }
+)
 
 void dump(processor_stack_t* processor_stack, file_info_t* file_info) {
 
